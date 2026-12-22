@@ -26,7 +26,7 @@ with `DEPS` in place of locators.
 
 | rule | takes | returns | re-runs when |
 |---|---|---|---|
-| [`rules/gradle-files`](rules/gradle-files/gradle-files.sh) | `project` | the project cut down to its Gradle files: settings and build scripts, `gradle.properties`, the wrapper, `gradle/` (version catalogs), `buildSrc` and included builds, the `AndroidManifest.xml` files, `google-services.json` | anything in the project changes (it takes seconds) |
+| [`rules/gradle-files`](rules/gradle-files/gradle-files.sh) | `project` | the project cut down to its Gradle files: settings and build scripts, `gradle.properties`, the wrapper, `gradle/` (version catalogs), `buildSrc` and included builds, the `AndroidManifest.xml` files, `google-services.json` | anything in the project changes (a short job: it only copies files) |
 | [`rules/gradle-deps`](rules/gradle-deps/gradle-deps.sh) | `project` (gradle-files' output), `tasks` (default `assembleDebug`) | `gradle-home/`: Gradle, every plugin and library the build resolves, and the work that depends only on them | gradle-files' OUTPUT changes: a dependency, a plugin, the Gradle version or a manifest |
 | [`rules/apk`](rules/apk/apk.sh) | `project`, `gradle-deps`, `module` (default `app`), `variant` (default `debug`) | the module's APKs, `build.log`, `timings.txt` | the project changes |
 
