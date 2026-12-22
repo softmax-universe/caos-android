@@ -114,24 +114,19 @@ any source; granting your app's curry limits it to the source you approved.
    chmod 600 <keys-dir>/<app>.key
    ```
 
-2. Add a secret to your secrets directory, granting it to `rules/sign` at
-   the commit of this repository you pin, or at `main`:
+2. Add a secret to your secrets directory, granting it to your app's curry
+   directory on a branch, in a session, or both:
 
    ```text
    # <secrets-dir>/android-key-<app>
    value:@=../<keys-dir>/<app>.key
-   reader:@@=git+https://github.com/softmax-universe/caos-android?rev=<sha>&dir=rules/sign
+   reader:@@=git+https://github.com/<you>/<app>?ref=refs/heads/main&dir=<curry directory>
+   reader:@=<path to the curry directory in the session> session=<session id>
    ```
 
-   A `ref=refs/heads/main` in place of `rev=` covers main's newest 20
-   commits.
-
-3. Push it: `caos-cli secrets-push --dir=<secrets-dir> --server=<server>`.
-
-A grant names the rule's evaluated directory at those commits, which
-includes its image, so **push again after moving to a commit where
-`rules/sign`, `images/android` or the caos pin changed**. A commit that only
-changes other rules needs no push.
+3. Push it: `caos-cli secrets-push --dir=<secrets-dir> --server=<server>`,
+   and again whenever the branch has moved and you want its new commits to
+   sign.
 
 [`demos/hello-android-signed`](demos/hello-android-signed/.caos-expr) signs
 the demo with a throwaway key passed as the `key` arg instead of a secret.
