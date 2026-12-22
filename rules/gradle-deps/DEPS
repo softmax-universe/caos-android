@@ -1,0 +1,4 @@
+# (format `<path> <name>`) The image the script runs on, and the Gradle setup
+# it shares with rules/apk.
+../../images/android android
+../lib/gradle.sh gradle.sh
