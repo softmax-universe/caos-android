@@ -4,7 +4,7 @@
 # instead of DEPS (README.md).
 #
 # gradle-deps takes gradle-files' OUTPUT, so editing project/app/src re-runs
-# gradle-files (seconds) and apk, and gradle-deps is answered from the cache.
+# gradle-files (a short job) and apk, and gradle-deps is answered from the cache.
 FILES=run --base:@=DEEP-DEPS/gradle-files --project:@=project
 GRADLE=run --base:@=DEEP-DEPS/gradle-deps --project=$FILES
 run --base:@=DEEP-DEPS/apk --project:@=project --gradle-deps=$GRADLE
