@@ -92,10 +92,10 @@ granted for one app cannot sign another. The binding is inside the secret,
 which only you write, so the rule needs no list of apps.
 
 **Who can use it.** A caos secret reaches only requests that present your
-SecretReaderKey, that is, your own sessions, and only the granted rule
-sees the value. Anything that runs in your sessions can ask the rule to sign
-an APK of the bound package, much as anything you run locally can read the
-keystore in your home directory.
+SecretReaderKey, that is, your own sessions, and only jobs formed from a
+granted tree see the value. Granting `rules/sign` itself would also work,
+but would sign any APK of the bound package that your sessions build, from
+any source; granting your app's curry limits it to the source you approved.
 
 ### Granting a key
 
