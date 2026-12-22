@@ -1,2 +1,0 @@
-KEY=run --base:@=DEEP-DEPS/android --worker1:@=k.sh
-run --base:@=DEEP-DEPS/sign --apk:@=DEEP-DEPS/hello-android --key=$KEY
