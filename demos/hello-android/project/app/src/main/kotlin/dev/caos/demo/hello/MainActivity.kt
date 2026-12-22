@@ -11,7 +11,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         val version = packageManager.getPackageInfo(packageName, 0).versionName
         setContentView(TextView(this).apply {
-            text = "Hello from caos\n$version"
+            text = "Hello from caos!\n$version"
             textSize = 24f
             gravity = Gravity.CENTER
         })
