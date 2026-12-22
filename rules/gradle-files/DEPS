@@ -1,0 +1,2 @@
+# (format `<path> <name>`) The image the script runs on.
+../../images/android android
