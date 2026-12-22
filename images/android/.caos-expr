@@ -1,0 +1,5 @@
+# images/android: the image every rule here runs on (flake.nix says what is in
+# it). A script worker: /worker runs the `worker1` script a rule curries on.
+# This directory is a flake, so its image is caos' flake-builder applied to
+# the directory itself, with the repository's one lock.
+run --base:@=DEEP-DEPS/flake-builder --in:@=. --lock:@=DEEP-DEPS/flake.lock
