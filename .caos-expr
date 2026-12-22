@@ -1,0 +1,18 @@
+# The repository's root expression, as caos' own and caos-apple's (caos
+# design/caos-expr.md, "Deep deps"). Any directory here may carry a `DEPS`
+# file naming what it depends on by PATH (`../../images/android android`), and
+# evaluating the tree mounts each dependency, deepened and shared by hash,
+# inside the directory that declared it, at `DEEP-DEPS/<name>`.
+#
+# caos' CORE (flake-builder, deep-deps, ...) is mounted at `caos-core/` from
+# a pinned caos rev, so a DEPS line can name `../../caos-core/flake-builder`.
+# The mount exists only in the evaluated tree, never in a checkout.
+#
+# Because a locator descends through this evaluation, another repo reaches a
+# rule here with its DEEP-DEPS in place:
+#   --base:@@=github:softmax-universe/caos-android?rev=<sha>&dir=rules/apk
+#
+# The caos rev is written twice: an expression variable is an object, not
+# text that can be spliced into a locator. Move both together.
+T=mount --in:@=. --caos-core:@@=github:softmax-universe/caos?rev=afeb858e42bc218b1ea0b1b818f6c86f0ecc524e&dir=caos-core
+run --base:@@=github:softmax-universe/caos?rev=afeb858e42bc218b1ea0b1b818f6c86f0ecc524e&dir=caos-core/deep-deps --in=$T
