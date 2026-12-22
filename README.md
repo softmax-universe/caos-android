@@ -71,8 +71,8 @@ here. Move it with `caos-std/flake-update` on this directory.
 
 ## Not yet
 
-- Signing with a stable key (above), release builds' minification needs
-  nothing new, but is untested.
+- Signing with a stable key (above).
+- Release builds: `variant=release` should work, but is untested.
 - App bundles (`.aab`), tests, lint.
 - A per-module cut: `rules/apk` takes the whole project, so an edit to one
   module rebuilds every module's APK job.
