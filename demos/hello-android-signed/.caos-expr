@@ -1,0 +1,6 @@
+# The demo app (demos/hello-android), signed by rules/sign with a throwaway
+# key made by make-test-key.sh and passed as the `key` arg. A real app's key
+# is never passed this way: it is granted to rules/sign as a secret, and the
+# `key` line goes away (README.md, "Signing").
+KEY=run --base:@=DEEP-DEPS/android --worker1:@=make-test-key.sh
+run --base:@=DEEP-DEPS/sign --apk:@=DEEP-DEPS/hello-android --key=$KEY
