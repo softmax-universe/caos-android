@@ -131,7 +131,8 @@ here. Move it with `caos-std/flake-update` on this directory.
 
 ## Not yet
 
-- Signing with a stable key (above).
+- Release signing configs in the build itself: `rules/sign` signs after the
+  build, so a build script's own `signingConfig` is not used.
 - Release builds: `variant=release` should work, but is untested.
 - App bundles (`.aab`), tests, lint.
 - A per-module cut: `rules/apk` takes the whole project, so an edit to one
