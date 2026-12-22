@@ -57,15 +57,33 @@ the one it downloads from Maven cannot run in a nix image.
 
 `rules/apk`'s debug builds are signed with a fresh debug key each time, so a
 new build does not install over an earlier one. [`rules/sign`](rules/sign/sign.sh)
-re-signs an APK with a key of yours that you grant to that rule, and to
-nothing else here, as a caos secret:
+re-signs an APK with a key of yours, held as a caos secret. It returns the
+signed APK and `signing.txt`, the signer certificate's digests.
+
+**What you grant.** Not `rules/sign` itself, but a one-line directory in
+your app's repository that curries it with `apk` bound to your own build:
 
 ```text
-run --base:@@=github:softmax-universe/caos-android?rev=<sha>&dir=rules/sign --apk=$APK
+curry --base:@@=github:softmax-universe/caos-android?rev=<sha>&dir=rules/sign --apk:@=DEEP-DEPS/app
 ```
 
-where `$APK` is `rules/apk`'s output. It returns the signed APK and
-`signing.txt`, the signer certificate's digests.
+with a `DEPS` line mounting the directory that builds your APK (`rules/apk`)
+as `app`. That directory runs no code of its own. Its evaluated tree holds
+everything it mounts, down to your source, so a grant approves exactly the
+versions of your app you name in the reader:
+
+- `reader:@@=git+https://github.com/<you>/<app>?ref=refs/heads/main&dir=<that directory>`
+  approves the newest 20 commits of the branch (`since=<sha>` for another
+  range). It is fixed when you push the secret, so **push again after the
+  branch moves** to let the new commits sign.
+- `reader:@=<path in a session> session=<id>` approves whatever is at that
+  path in one session, as it changes, so an agent there can edit and sign.
+
+When the curried tool runs, the server injects the key straight into
+`rules/sign`'s job at `/secret/<name>`: it is never in an argument, and a
+curried argument cannot be bound again, so no caller can point the granted
+tool at another APK. Run it as a tool with no arguments. caos' own
+`tests/secrets` grants a curry the same way (`mytool`).
 
 **Which key it uses.** A key is bound to one app: each key states the
 `package` (applicationId) it may sign, and the rule signs with the granted
