@@ -1,0 +1,8 @@
+# rules/gradle-files: cut an Android project down to what decides Gradle's
+# downloads and setup (gradle-files.sh says what is kept). The input to
+# rules/gradle-deps, so that a code edit does not re-run it.
+HELP=<<END
+Cut an Android project down to its Gradle files: the settings and build scripts, gradle.properties, the wrapper, gradle/ (version catalogs), buildSrc and included builds, the AndroidManifest.xml files and google-services.json. Returns that tree, at the same paths, for rules/gradle-deps: editing app code changes this job's input but not its output, so gradle-deps is answered from the cache.
+@param project The directory holding settings.gradle(.kts).
+END
+curry --base:@=DEEP-DEPS/android --worker1:@=gradle-files.sh --help=$HELP
