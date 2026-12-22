@@ -55,9 +55,69 @@ the one it downloads from Maven cannot run in a nix image.
 
 ## Signing
 
-Debug builds are signed with a fresh debug key each time, so a new build
-does not install over an earlier one. Signing with a stable key is planned as
-a separate signer that holds the keys; the rules here never see one.
+`rules/apk`'s debug builds are signed with a fresh debug key each time, so a
+new build does not install over an earlier one. [`rules/sign`](rules/sign/sign.sh)
+re-signs an APK with a key of yours that you grant to that rule, and to
+nothing else here, as a caos secret:
+
+```text
+run --base:@@=github:softmax-universe/caos-android?rev=<sha>&dir=rules/sign --apk=$APK
+```
+
+where `$APK` is `rules/apk`'s output. It returns the signed APK and
+`signing.txt`, the signer certificate's digests.
+
+**Which key it uses.** A key is bound to one app: each key states the
+`package` (applicationId) it may sign, and the rule signs with the granted
+key whose package is the APK's. The caller never names a key, and a key
+granted for one app cannot sign another. The binding is inside the secret,
+which only you write, so the rule needs no list of apps.
+
+**Who can use it.** A caos secret reaches only requests that present your
+SecretReaderKey, that is, your own sessions, and only the granted rule
+sees the value. Anything that runs in your sessions can ask the rule to sign
+an APK of the bound package, much as anything you run locally can read the
+keystore in your home directory.
+
+### Granting a key
+
+1. Write the key file, OUTSIDE your secrets directory (every file in that
+   directory is a secret of its own). For the debug key a local build uses:
+
+   ```bash
+   ks=<path>/debug.keystore
+   {
+     echo package=<your applicationId>
+     echo "keystore-base64=$(base64 < "$ks" | tr -d '\n')"
+     echo store-password=android
+     echo key-alias=androiddebugkey
+     echo key-password=android
+   } > <keys-dir>/<app>.key
+   chmod 600 <keys-dir>/<app>.key
+   ```
+
+2. Add a secret to your secrets directory, granting it to `rules/sign` at
+   the commit of this repository you pin, or at `main`:
+
+   ```text
+   # <secrets-dir>/android-key-<app>
+   value:@=../<keys-dir>/<app>.key
+   reader:@@=git+https://github.com/softmax-universe/caos-android?rev=<sha>&dir=rules/sign
+   ```
+
+   A `ref=refs/heads/main` in place of `rev=` covers main's newest 20
+   commits.
+
+3. Push it: `caos-cli secrets-push --dir=<secrets-dir> --server=<server>`.
+
+A grant names the rule's evaluated directory at those commits, which
+includes its image, so **push again after moving to a commit where
+`rules/sign`, `images/android` or the caos pin changed**. A commit that only
+changes other rules needs no push.
+
+[`demos/hello-android-signed`](demos/hello-android-signed/.caos-expr) signs
+the demo with a throwaway key passed as the `key` arg instead of a secret.
+That arg is for test keys only: anyone who can read the request can read it.
 
 ## How the repository is put together
 
