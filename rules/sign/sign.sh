@@ -25,6 +25,9 @@
 # against the installed app's.
 set -euo pipefail
 fail() { echo "sign: $*" >&2; exit 1; }
+# apksigner is a script that runs `java`; the image has the JDK at JAVA_HOME
+# only.
+export PATH="$JAVA_HOME/bin:$PATH"
 
 work=/tmp/sign
 mkdir -p "$work"
