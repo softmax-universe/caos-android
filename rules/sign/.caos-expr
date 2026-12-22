@@ -4,7 +4,7 @@
 # and push the grant again after it changes.
 HELP=<<END
 Sign an APK with the key bound to its package name: of the keys granted to this rule as secrets, the one whose `package=` is the APK's applicationId. Returns the signed APK under the input's file name, and signing.txt with the signer certificate's digests. Fails if no granted key is bound to the APK's package. A key is a text file of key=value lines: package, keystore-base64, store-password, key-alias, key-password.
-@param apk An APK: a blob, or a tree holding exactly one .apk, such as rules/apk's output.
+@param [apk] An APK: a blob, or a tree holding exactly one .apk, such as rules/apk's output. Required, unless an app's curry of this rule binds it (README.md, "Signing").
 @param [key] A key passed as an ordinary arg instead of a granted secret. Anyone who can read the request can read it, so use it for test keys only.
 END
 curry --base:@=DEEP-DEPS/android --worker1:@=sign.sh --help=$HELP
