@@ -1,0 +1,5 @@
+# (format `<path> <name>`) The signing rule, the demo's unsigned build, and
+# the image the test key is made on.
+../../rules/sign sign
+../hello-android hello-android
+../../images/android android
