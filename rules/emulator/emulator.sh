@@ -216,10 +216,18 @@ job() (
       t=$(arg text)
       [ -n "$t" ] || fail "text needs text"
       boot
-      # `input text` takes %s for a space. The text crosses the device's
-      # shell as base64, so nothing in it is shell syntax there.
-      b=$(printf '%s' "${t// /%s}" | base64 -w0)
-      adb_ shell "input text \"\$(echo $b | base64 -d)\""
+      # `input text` drops spaces (its %s escape is not honored everywhere),
+      # so each word is typed on its own with a SPACE keyevent between.
+      # Each word crosses the device's shell as base64, so nothing in it is
+      # shell syntax there.
+      first=1
+      while IFS= read -r -d ' ' w || [ -n "$w" ]; do
+        [ "$first" = 1 ] || adb_ shell input keyevent KEYCODE_SPACE
+        first=0
+        [ -z "$w" ] && continue
+        b=$(printf '%s' "$w" | base64 -w0)
+        adb_ shell "input text \"\$(echo $b | base64 -d)\""
+      done <<< "$t"$'\n'
       ;;
     key)
       boot
