@@ -181,7 +181,7 @@ job() (
   case "$op" in
     status|boot) boot ;;
     install)
-      have apk || fail "install needs apk"
+      have_apk || fail "install needs apk"
       boot
       n=0
       while IFS= read -r a; do
