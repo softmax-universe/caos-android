@@ -227,7 +227,7 @@ job() (
         [ -z "$w" ] && continue
         b=$(printf '%s' "$w" | base64 -w0)
         adb_ shell "input text \"\$(echo $b | base64 -d)\""
-      done <<< "$t"$'\n'
+      done < <(printf '%s' "$t")
       ;;
     key)
       boot
