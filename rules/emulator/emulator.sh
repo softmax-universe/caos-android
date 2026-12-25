@@ -33,6 +33,10 @@
 #   screenshot  screen.png (the same as screenshot=true with no op)
 #   ui          ui.xml, the screen's view hierarchy (uiautomator dump)
 #   logcat      logcat.txt; `clear=true` also clears the log afterwards
+#   wait-ui     wait until an element with `text` (its text or content-desc)
+#               is on screen, for up to `timeout-ms` (default 10000)
+#   tap-text    tap the centre of the first element with `text`
+#   steps       run `steps`, a JSON array of these ops (run_steps)
 #   stop        shut the device down and end this process
 #
 # Every result holds status.txt. Coordinates are the device's pixels
