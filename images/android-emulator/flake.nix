@@ -68,6 +68,8 @@
           pkgs.procps
           pkgs.util-linux
           pkgs.which
+          # Reads the `steps` arg.
+          pkgs.jq
           pkgs.cacert
           pkgs.jdk17_headless
         ];
