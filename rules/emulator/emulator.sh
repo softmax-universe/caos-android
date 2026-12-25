@@ -152,6 +152,21 @@ apks() {
 
 screenshot() { adb_ exec-out screencap -p > "$1/screen.png" && [ -s "$1/screen.png" ] || fail "screencap returned nothing"; }
 
+# The screen's view hierarchy, to file $1.
+dump_ui() {
+  adb_ shell uiautomator dump /sdcard/caos-ui.xml >/dev/null 2>&1 \
+    && adb_ exec-out cat /sdcard/caos-ui.xml > "$1" && [ -s "$1" ]
+}
+
+# The centre ("x y") of the first element in ui dump $1 whose text or
+# content-desc is exactly $2; nothing if there is none. The text is matched as
+# a fixed string, so nothing in it is a pattern.
+find_text() {
+  tr '>' '\n' < "$1" | grep -F -e "text=\"$2\"" -e "content-desc=\"$2\"" | head -n 1 \
+    | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
+    | awk '{ print int(($1 + $3) / 2), int(($2 + $4) / 2) }'
+}
+
 status() {
   {
     echo "device=$AFFINITY"
