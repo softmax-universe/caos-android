@@ -59,9 +59,18 @@ ANDROID_ADB_SERVER_PORT=$(cat "$EMU/adb-port")
 
 log() { echo "emulator: $*" >&2; }
 fail() { echo "emulator: $*" >&2; exit 1; }
-have() { [ -e "/cas/args/$1" ]; }
+# Where a job's args are read: /cas/args, or a step's own directory while
+# `steps` runs it (run_steps). `apk` is always the call's own.
+ARGS=/cas/args
+have() { [ -e "$ARGS/$1" ]; }
+have_apk() { [ -e /cas/args/apk ]; }
 arg() {
-  if have "$1"; then caos get "/cas/args/$1" >/dev/null && tr -d '\r' < "/cas/args/$1"; else printf '%s' "${2-}"; fi
+  if have "$1"; then
+    [ "$ARGS" != /cas/args ] || caos get "/cas/args/$1" >/dev/null
+    tr -d '\r' < "$ARGS/$1"
+  else
+    printf '%s' "${2-}"
+  fi
 }
 int() { [[ $2 =~ ^[0-9]+$ ]] || fail "$1 must be a whole number, got '$2'"; printf '%s' "$2"; }
 
