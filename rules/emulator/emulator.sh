@@ -100,7 +100,7 @@ boot() {
   if running; then
     log "the emulator is up but not booted; waiting"
   else
-    [ -c /dev/kvm ] || fail "no /dev/kvm here: the emulator needs a runner with KVM (this rule asks for required-kvm=true)"
+    [ -c /dev/kvm ] || fail "no /dev/kvm here: the emulator needs a runner that grants it (the image asks with CAOS_GRANT_DEVICES)"
     [ -r /dev/kvm ] && [ -w /dev/kvm ] || fail "/dev/kvm is not readable and writable by uid $(id -u): the runner must grant it to the worker"
     create_avd
     local p
