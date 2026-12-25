@@ -9,9 +9,8 @@
   #
   # NEEDS KVM. The x86_64 system image does not run without hardware
   # acceleration, so the image asks the runner for /dev/kvm
-  # (CAOS_GRANT_DEVICES), and rules/emulator routes its jobs to runners that
-  # have it (`required-kvm=true`). The device must be readable and writable by
-  # the worker's uid (1000) inside the container.
+  # (CAOS_GRANT_DEVICES). The device must be readable and writable by the
+  # worker's uid (1000) inside the container.
   #
   # Built against the repository's root flake.lock, bound by .caos-expr.
   description = "caos-android: the Android emulator (API 35 x86_64), resident, for rules/emulator";
