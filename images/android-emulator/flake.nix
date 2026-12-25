@@ -49,7 +49,7 @@
 
       workerRoot = pkgs.runCommand "caos-android-emulator-worker" { } ''
         mkdir -p $out
-        install -m 755 ${../android/worker} $out/worker
+        install -m 755 ${./worker} $out/worker
       '';
     in
     {
