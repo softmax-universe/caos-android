@@ -1,0 +1,10 @@
+# rules/apk: build one module's APK, offline, against rules/gradle-deps (apk.sh
+# says how).
+HELP=<<END
+Build one module's APK from an Android project with its own Gradle wrapper, offline, against rules/gradle-deps' output for the same project. Returns the module's APKs, build.log and timings.txt. The build passes -PcaosInputHash=<12 hex>, the content hash of the project, which a build script may stamp into versionName. Debug builds are signed with a fresh debug key each time.
+@param project The directory holding settings.gradle(.kts), whole.
+@param gradle-deps rules/gradle-deps' output for the project.
+@param {string} [module] The Gradle module path (default app; feature:app for a nested one).
+@param {string} [variant] The build variant (default debug).
+END
+curry --base:@=DEEP-DEPS/android --worker1:@=apk.sh --gradle-lib:@=DEEP-DEPS/gradle.sh --help=$HELP

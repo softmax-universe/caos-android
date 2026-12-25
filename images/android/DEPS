@@ -1,0 +1,4 @@
+# (format `<path> <name>`) caos' flake-builder, mounted at caos-core/ by the
+# root expression, and the repository's one flake.lock.
+../../caos-core/flake-builder flake-builder
+../../flake.lock flake.lock

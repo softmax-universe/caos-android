@@ -1,0 +1,9 @@
+# rules/gradle-deps: a Gradle user home with everything the project's build
+# scripts resolve, and the work that depends only on them (gradle-deps.sh says
+# how). The one job that downloads; rules/apk builds offline against it.
+HELP=<<END
+Download everything an Android project's Gradle build resolves (the wrapper's Gradle, plugins, libraries) and do the work that depends only on those (compiled build scripts, dexed libraries), by building a skeleton of the project with one placeholder source per module. Returns gradle-home/, which rules/apk builds --offline against, plus gradle-home-sizes.txt and gradle-deps.log. Pass rules/gradle-files' output as `project`, not the whole project, so that code edits do not re-run this.
+@param project rules/gradle-files' output for the project.
+@param {string} [tasks] The Gradle tasks to run, space-separated (default assembleDebug). Name the tasks the apk builds run.
+END
+curry --base:@=DEEP-DEPS/android --worker1:@=gradle-deps.sh --gradle-lib:@=DEEP-DEPS/gradle.sh --help=$HELP

@@ -1,0 +1,4 @@
+# (format `<path> <name>`) The rules that build this app.
+../../rules/gradle-files gradle-files
+../../rules/gradle-deps gradle-deps
+../../rules/apk apk
