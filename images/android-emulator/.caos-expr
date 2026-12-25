@@ -1,5 +1,5 @@
 # images/android-emulator: the image rules/emulator runs on (flake.nix says
-# what is in it). This directory is a flake, so its image is caos'
-# flake-builder applied to the directory, with the repository's one lock. The
-# flake reads ../android/worker, so the build is given the whole images/ tree.
-run --base:@=DEEP-DEPS/flake-builder --in:@=DEEP-DEPS/images --dir=android-emulator --lock:@=DEEP-DEPS/flake.lock
+# what is in it). A script worker: /worker runs the `worker1` script a rule
+# curries on. This directory is a flake, so its image is caos' flake-builder
+# applied to the directory itself, with the repository's one lock.
+run --base:@=DEEP-DEPS/flake-builder --in:@=. --lock:@=DEEP-DEPS/flake.lock
