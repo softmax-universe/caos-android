@@ -132,6 +132,37 @@ any source; granting your app's curry limits it to the source you approved.
 the demo with a throwaway key passed as the `key` arg instead of a secret.
 That arg is for test keys only: anyone who can read the request can read it.
 
+## The emulator
+
+[`rules/emulator`](rules/emulator/emulator.sh) is an Android emulator (API
+35, `google_apis`, x86_64) that stays up between calls, for installing an app
+and driving it: tap, swipe, type, press keys, run a device shell command, and
+read back screenshots, the view hierarchy and logcat.
+
+It is a RESIDENT worker (caos `design/daemons.md`). Every call names a
+device with `affinity`, and caos hands every call with the same affinity to
+one running process, in order. That process boots the emulator on its first
+call and keeps it until a `stop` call or the image's 4-hour cap. Each call
+does one `op` and returns `status.txt` and the op's files; `screenshot=true`
+adds `screen.png` after any op. Every call also needs a fresh `request-id`:
+caos caches results by their arguments, and the device's state is not one of
+them. A failed op fails that call only; the device stays up.
+
+Called as a tool from a session, with `<rule>` the rule's path:
+
+```text
+run <rule> {affinity: my-device, request-id: 1, op: install, apk: <hash of rules/apk's output>}
+run <rule> {affinity: my-device, request-id: 2, op: launch, package: com.example.app, screenshot: true, wait-ms: 2000}
+run <rule> {affinity: my-device, request-id: 3, op: tap, x: 540, y: 1200, screenshot: true}
+run <rule> {affinity: my-device, request-id: 4, op: stop}
+```
+
+It needs KVM. [`images/android-emulator`](images/android-emulator/flake.nix)
+asks the runner for `/dev/kvm` (`CAOS_GRANT_DEVICES`), which must be readable
+and writable by the worker's uid inside the container. Workers share the
+host's network, so each device picks free ports for the emulator and for
+adb's server.
+
 ## How the repository is put together
 
 The root [`.caos-expr`](.caos-expr) works as caos' own and caos-apple's do.
