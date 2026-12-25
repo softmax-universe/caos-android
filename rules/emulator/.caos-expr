@@ -1,0 +1,26 @@
+# rules/emulator: a resident Android emulator, one per `affinity`, driven one
+# job at a time (emulator.sh says how). Its jobs go only to runners with KVM:
+# `required-kvm=true` routes them, and the image asks for /dev/kvm.
+HELP=<<END
+Drive an Android emulator (API 35, x86_64) that stays up between calls. `affinity` names the device: every call with the same affinity reaches the same running emulator, which boots on its first call (about a minute) and stays up until `stop` or 4 hours. Each call does one `op` and returns status.txt, plus the op's files: screen.png (screenshot, or any op with screenshot=true), ui.xml (ui), logcat.txt (logcat), shell.txt and exit-status (shell). Coordinates are device pixels; status.txt gives the screen size. Runs only on runners with /dev/kvm.
+@param affinity The device's name, chosen by you. Calls with the same name share one emulator.
+@param request-id Anything unique per call, such as a counter or a timestamp. Results are cached by their arguments, so a repeated request-id returns the earlier answer instead of acting on the device.
+@param [op] status (default), boot, install, launch, tap, swipe, text, key, shell, screenshot, ui, logcat, or stop (shut the device down).
+@param [apk] For install: a blob, or a tree of .apk files such as rules/apk's or rules/sign's output. Reinstalls over an earlier install. For launch: the app to launch, when no package or activity is given.
+@param [package] For launch: the package whose launcher activity to start.
+@param [activity] For launch: an activity to start, as package/.Activity.
+@param [x] For tap.
+@param [y] For tap.
+@param [x1] For swipe: the start.
+@param [y1] For swipe: the start.
+@param [x2] For swipe: the end.
+@param [y2] For swipe: the end.
+@param [duration-ms] For swipe (default 300).
+@param [text] For text: what to type.
+@param [key] For key: a keycode name such as HOME, BACK or ENTER (KEYCODE_ may be left off), or its number.
+@param [cmd] For shell: a command for the device's shell, e.g. `cmd notification allow_listener <component>`. Its exit status is returned, not treated as a failure.
+@param [clear] For logcat: `true` clears the log after reading it.
+@param [screenshot] `true`: also return screen.png, taken after the op.
+@param [wait-ms] Wait this long after the op, before the screenshot (default 0).
+END
+curry --base:@=DEEP-DEPS/android-emulator --worker1:@=emulator.sh --required-kvm=true --help=$HELP
