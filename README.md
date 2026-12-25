@@ -55,9 +55,82 @@ the one it downloads from Maven cannot run in a nix image.
 
 ## Signing
 
-Debug builds are signed with a fresh debug key each time, so a new build
-does not install over an earlier one. Signing with a stable key is planned as
-a separate signer that holds the keys; the rules here never see one.
+`rules/apk`'s debug builds are signed with a fresh debug key each time, so a
+new build does not install over an earlier one. [`rules/sign`](rules/sign/sign.sh)
+re-signs an APK with a key of yours, held as a caos secret. It returns the
+signed APK and `signing.txt`, the signer certificate's digests.
+
+**What you grant.** Not `rules/sign` itself, but a one-line directory in
+your app's repository that curries it with `apk` bound to your own build:
+
+```text
+curry --base:@@=github:softmax-universe/caos-android?rev=<sha>&dir=rules/sign --apk:@=DEEP-DEPS/app
+```
+
+with a `DEPS` line mounting the directory that builds your APK (`rules/apk`)
+as `app`. That directory runs no code of its own. Its evaluated tree holds
+everything it mounts, down to your source, so a grant approves exactly the
+versions of your app you name in the reader:
+
+- `reader:@@=git+https://github.com/<you>/<app>?ref=refs/heads/main&dir=<that directory>`
+  approves the newest 20 commits of the branch (`since=<sha>` for another
+  range). It is fixed when you push the secret, so **push again after the
+  branch moves** to let the new commits sign.
+- `reader:@=<path in a session> session=<id>` approves whatever is at that
+  path in one session, as it changes, so an agent there can edit and sign.
+
+When the curried tool runs, the server injects the key straight into
+`rules/sign`'s job at `/secret/<name>`: it is never in an argument, and a
+curried argument cannot be bound again, so no caller can point the granted
+tool at another APK. Run it as a tool with no arguments. caos' own
+`tests/secrets` grants a curry the same way (`mytool`).
+
+**Which key it uses.** A key is bound to one app: each key states the
+`package` (applicationId) it may sign, and the rule signs with the granted
+key whose package is the APK's. The caller never names a key, and a key
+granted for one app cannot sign another. The binding is inside the secret,
+which only you write, so the rule needs no list of apps.
+
+**Who can use it.** A caos secret reaches only requests that present your
+SecretReaderKey, that is, your own sessions, and only jobs formed from a
+granted tree see the value. Granting `rules/sign` itself would also work,
+but would sign any APK of the bound package that your sessions build, from
+any source; granting your app's curry limits it to the source you approved.
+
+### Granting a key
+
+1. Write the key file, OUTSIDE your secrets directory (every file in that
+   directory is a secret of its own). For the debug key a local build uses:
+
+   ```bash
+   ks=<path>/debug.keystore
+   {
+     echo package=<your applicationId>
+     echo "keystore-base64=$(base64 < "$ks" | tr -d '\n')"
+     echo store-password=android
+     echo key-alias=androiddebugkey
+     echo key-password=android
+   } > <keys-dir>/<app>.key
+   chmod 600 <keys-dir>/<app>.key
+   ```
+
+2. Add a secret to your secrets directory, granting it to your app's curry
+   directory on a branch, in a session, or both:
+
+   ```text
+   # <secrets-dir>/android-key-<app>
+   value:@=../<keys-dir>/<app>.key
+   reader:@@=git+https://github.com/<you>/<app>?ref=refs/heads/main&dir=<curry directory>
+   reader:@=<path to the curry directory in the session> session=<session id>
+   ```
+
+3. Push it: `caos-cli secrets-push --dir=<secrets-dir> --server=<server>`,
+   and again whenever the branch has moved and you want its new commits to
+   sign.
+
+[`demos/hello-android-signed`](demos/hello-android-signed/.caos-expr) signs
+the demo with a throwaway key passed as the `key` arg instead of a secret.
+That arg is for test keys only: anyone who can read the request can read it.
 
 ## How the repository is put together
 
@@ -71,7 +144,8 @@ here. Move it with `caos-std/flake-update` on this directory.
 
 ## Not yet
 
-- Signing with a stable key (above).
+- Release signing configs in the build itself: `rules/sign` signs after the
+  build, so a build script's own `signingConfig` is not used.
 - Release builds: `variant=release` should work, but is untested.
 - App bundles (`.aab`), tests, lint.
 - A per-module cut: `rules/apk` takes the whole project, so an edit to one
