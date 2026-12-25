@@ -263,8 +263,28 @@ job() (
     screenshot) boot; [ -e "$out/screen.png" ] || screenshot "$out" ;;
     ui)
       boot
-      adb_ shell uiautomator dump /sdcard/caos-ui.xml >/dev/null 2>&1 || fail "uiautomator dump failed"
-      adb_ exec-out cat /sdcard/caos-ui.xml > "$out/ui.xml"
+      dump_ui "$out/ui.xml" || fail "uiautomator dump failed"
+      ;;
+    wait-ui)
+      t=$(arg text)
+      [ -n "$t" ] || fail "wait-ui needs text"
+      limit=$(int timeout-ms "$(arg timeout-ms 10000)")
+      boot
+      deadline=$(( $(date +%s%3N) + limit ))
+      until dump_ui "$out/ui.xml" && [ -n "$(find_text "$out/ui.xml" "$t")" ]; do
+        [ "$(date +%s%3N)" -lt "$deadline" ] || fail "'$t' did not appear on screen in $limit ms"
+        sleep 0.5
+      done
+      ;;
+    tap-text)
+      t=$(arg text)
+      [ -n "$t" ] || fail "tap-text needs text"
+      boot
+      dump_ui "$out/ui.xml" || fail "uiautomator dump failed"
+      xy=$(find_text "$out/ui.xml" "$t")
+      [ -n "$xy" ] || fail "nothing on screen has the text '$t'"
+      # shellcheck disable=SC2086 # two numbers, split on purpose
+      adb_ shell input tap $xy
       ;;
     logcat)
       boot
