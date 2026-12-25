@@ -367,7 +367,9 @@ while true; do
   fi
 
   export JOBS AFFINITY
-  if job "$out" 2>"$EMU/job.err"; then
+  run=job
+  [ "$(arg op status)" = steps ] && run=run_steps
+  if "$run" "$out" 2>"$EMU/job.err"; then
     cat "$EMU/job.err" >&2
     caos put "$out" /cas/out
     caos next
