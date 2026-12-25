@@ -301,6 +301,55 @@ job() (
   status "$out"
 )
 
+# `steps`: a JSON array of steps, each an object of the args one call takes:
+# `op` and that op's args, `wait-ms` and `screenshot` (`apk` is the call's
+# own). They run in order on this device, and each step's files go to
+# steps/NN-op/. The first step that fails stops the run, and the call still
+# answers with what the steps made: result.txt says `ok`, or which step
+# failed and why. Only a `steps` that cannot be read fails the call.
+run_steps() {
+  local out=$1 n i k v op dir sdir
+  arg steps > "$EMU/steps.json"
+  n=$(jq 'if type == "array" then length else error("not a JSON array") end' "$EMU/steps.json" 2>"$EMU/jq.err") \
+    || { echo "emulator: steps must be a JSON array of objects: $(cat "$EMU/jq.err")" >&2; return 1; }
+  [ "$n" -gt 0 ] || { echo "emulator: steps is empty" >&2; return 1; }
+  mkdir -p "$out/steps"
+  echo ok > "$out/result.txt"
+  step_failed() { printf 'failed step=%d op=%s: %s\n' $((i + 1)) "$1" "$2" > "$out/result.txt"; }
+  for ((i = 0; i < n; i++)); do
+    dir="$EMU/step-args"
+    rm -rf "$dir"
+    mkdir -p "$dir"
+    # Each field becomes a file, as a call's own args are; values cross as
+    # base64 so a newline in one is still one value.
+    if ! jq -r --argjson i "$i" '.[$i] | if type == "object" then to_entries[] | "\(.key)\t\(.value | if type == "string" then . else tojson end | @base64)" else error("not an object") end' \
+      "$EMU/steps.json" > "$EMU/step.tsv" 2>"$EMU/jq.err"; then
+      step_failed "?" "the step is not a JSON object"
+      break
+    fi
+    while IFS=$'\t' read -r k v; do
+      [[ $k =~ ^[a-z0-9-]+$ ]] || { step_failed "?" "bad arg name '$k'"; break 2; }
+      [ "$k" != apk ] || { step_failed "?" "apk is the call's arg, not a step's"; break 2; }
+      printf '%s' "$v" | base64 -d > "$dir/$k"
+    done < "$EMU/step.tsv"
+    op=$(cat "$dir/op" 2>/dev/null || echo status)
+    case "$op" in
+      steps|stop) step_failed "$op" "not allowed inside steps"; break ;;
+    esac
+    [[ $op =~ ^[a-z-]+$ ]] || { step_failed "?" "bad op '$op'"; break; }
+    sdir="$out/steps/$(printf '%02d' $((i + 1)))-$op"
+    mkdir -p "$sdir"
+    if ARGS=$dir job "$sdir" 2>"$EMU/step.err"; then
+      cat "$EMU/step.err" >&2
+    else
+      cat "$EMU/step.err" >&2
+      step_failed "$op" "$(tail -n 5 "$EMU/step.err" | tr '\n' ' ')"
+      break
+    fi
+  done
+  status "$out"
+}
+
 JOBS=0
 while true; do
   JOBS=$((JOBS + 1))
