@@ -135,7 +135,9 @@ apks() {
   if [ -d /cas/args/apk ]; then
     find -L /cas/args/apk -maxdepth 1 -type f -name '*.apk' | sort
   else
-    echo /cas/args/apk
+    # adb installs only a file named *.apk.
+    cp /cas/args/apk "$EMU/job-$JOBS.apk"
+    echo "$EMU/job-$JOBS.apk"
   fi
 }
 
