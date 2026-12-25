@@ -195,7 +195,7 @@ job() (
       activity=$(arg activity)
       package=$(arg package)
       if [ -z "$activity" ] && [ -z "$package" ]; then
-        have apk || fail "launch needs package, activity or apk"
+        have_apk || fail "launch needs package, activity or apk"
         package=$("$AAPT2" dump packagename "$(apks | head -n 1)" | tr -d '\r\n')
       fi
       if [ -n "$activity" ]; then
