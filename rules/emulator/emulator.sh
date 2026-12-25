@@ -196,23 +196,28 @@ job() (
       fi
       grep -q -E 'Error|No activities found|aborted' "$out/launch.txt" && fail "launch failed: $(cat "$out/launch.txt")"
       ;;
+    # Numbers are checked in assignments: a failed check inside an argument's
+    # $( ) would not stop the command it is an argument of.
     tap)
+      x=$(int x "$(arg x)"); y=$(int y "$(arg y)")
       boot
-      adb_ shell input tap "$(int x "$(arg x)")" "$(int y "$(arg y)")"
+      adb_ shell input tap "$x" "$y"
       ;;
     swipe)
+      x1=$(int x1 "$(arg x1)"); y1=$(int y1 "$(arg y1)")
+      x2=$(int x2 "$(arg x2)"); y2=$(int y2 "$(arg y2)")
+      ms=$(int duration-ms "$(arg duration-ms 300)")
       boot
-      adb_ shell input swipe "$(int x1 "$(arg x1)")" "$(int y1 "$(arg y1)")" \
-        "$(int x2 "$(arg x2)")" "$(int y2 "$(arg y2)")" "$(int duration-ms "$(arg duration-ms 300)")"
+      adb_ shell input swipe "$x1" "$y1" "$x2" "$y2" "$ms"
       ;;
     text)
-      boot
       t=$(arg text)
       [ -n "$t" ] || fail "text needs text"
-      # `input text` takes %s for a space; the rest is quoted for the
-      # device's shell.
-      t=${t// /%s}
-      adb_ shell "input text '${t//\'/\'\\\'\'}'"
+      boot
+      # `input text` takes %s for a space. The text crosses the device's
+      # shell as base64, so nothing in it is shell syntax there.
+      b=$(printf '%s' "${t// /%s}" | base64 -w0)
+      adb_ shell "input text \"\$(echo $b | base64 -d)\""
       ;;
     key)
       boot
