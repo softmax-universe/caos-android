@@ -17,7 +17,8 @@ Drive an Android emulator (API 35, x86_64) that stays up between calls. `affinit
 @param [x2] For swipe: the end.
 @param [y2] For swipe: the end.
 @param [duration-ms] For swipe (default 300).
-@param [text] For text: what to type.
+@param [text] For text: what to type. For wait-ui and tap-text: the exact text (or content-desc) of an element on screen.
+@param [timeout-ms] For wait-ui: how long to wait (default 10000).
 @param [key] For key: a keycode name such as HOME, BACK or ENTER (KEYCODE_ may be left off), or its number.
 @param [cmd] For shell: a command for the device's shell, e.g. `cmd notification allow_listener <component>`. Its exit status is returned, not treated as a failure.
 @param [clear] For logcat: `true` clears the log after reading it.
