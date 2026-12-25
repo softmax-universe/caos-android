@@ -23,4 +23,4 @@ Drive an Android emulator (API 35, x86_64) that stays up between calls. `affinit
 @param [screenshot] `true`: also return screen.png, taken after the op.
 @param [wait-ms] Wait this long after the op, before the screenshot (default 0).
 END
-curry --base:@=DEEP-DEPS/android-emulator --worker1:@=emulator.sh --required-kvm=true --help=$HELP
+curry --base:@=DEEP-DEPS/android-emulator --worker1:@=emulator.sh --help=$HELP
