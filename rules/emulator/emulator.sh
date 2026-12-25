@@ -272,11 +272,13 @@ while true; do
   fi
 
   export JOBS AFFINITY
-  if job "$out" 2> >(tee "$out/.err" >&2); then
+  if job "$out" 2>"$EMU/job.err"; then
+    cat "$EMU/job.err" >&2
     caos put "$out" /cas/out
     caos next
   else
-    caos next --error "$(grep -v '^+' "$out/.err" | tail -n 20)"
+    cat "$EMU/job.err" >&2
+    caos next --error "$(tail -n 20 "$EMU/job.err")"
   fi
   rc=$?
   [ "$rc" -eq 0 ] && continue
