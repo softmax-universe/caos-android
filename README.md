@@ -132,6 +132,65 @@ any source; granting your app's curry limits it to the source you approved.
 the demo with a throwaway key passed as the `key` arg instead of a secret.
 That arg is for test keys only: anyone who can read the request can read it.
 
+## The emulator
+
+[`rules/emulator`](rules/emulator/emulator.sh) is an Android emulator (API
+35, `google_apis`, x86_64) that stays up between calls, for installing an app
+and driving it: tap, swipe, type, press keys, run a device shell command, and
+read back screenshots, the view hierarchy and logcat.
+
+It is a RESIDENT worker (caos `design/daemons.md`). Every call names a
+device with `affinity`, and caos hands every call with the same affinity to
+one running process, in order. That process boots the emulator on its first
+call and keeps it until a `stop` call or the image's 4-hour cap. Each call
+does one `op` and returns `status.txt` and the op's files; `screenshot=true`
+adds `screen.png` after any op. Every call also needs a fresh `request-id`:
+caos caches results by their arguments, and the device's state is not one of
+them. A failed op fails that call only; the device stays up.
+
+A device is a cache, not a lease. A parked device holds a runner slot, and
+caos evicts it when other work needs that slot, once it has been idle for
+5 minutes (the image's `CAOS_RESIDENT_IDLE_SECS`; servers that predate it
+use their own, shorter period). The next call then boots a fresh device
+(about 30–60 s) with nothing installed. A sequence of calls that
+needs state, such as install and then launch, should be able to start again
+from install. A boot also waits only for `sys.boot_completed`, so the
+launcher may need a few more seconds before it takes input.
+
+Called as a tool from a session, with `<rule>` the rule's path:
+
+```text
+run <rule> {affinity: my-device, request-id: 1, op: install, apk: <hash of rules/apk's output>}
+run <rule> {affinity: my-device, request-id: 2, op: launch, package: com.example.app, screenshot: true, wait-ms: 2000}
+run <rule> {affinity: my-device, request-id: 3, op: tap, x: 540, y: 1200, screenshot: true}
+run <rule> {affinity: my-device, request-id: 4, op: stop}
+```
+
+One call at a time is for exploring: dump `ui.xml`, decide, act, look again.
+A sequence you already know runs as one call with `op=steps`: `steps` is a
+JSON array of the same ops, run in order, each step's files under
+`steps/NN-op/`. One call cannot be evicted halfway, and the same APK and
+steps make the same calls. Two ops make a script independent of timing and
+coordinates: `wait-ui` waits until an element with some text is on screen,
+and `tap-text` taps it. The first failing step stops the run, and the call
+still returns what the steps made, with `result.txt` saying which step
+failed and why:
+
+```text
+run <rule> {affinity: my-device, request-id: 5, op: steps, apk: <hash>, steps: '[
+  {"op": "install"},
+  {"op": "launch", "package": "com.example.app"},
+  {"op": "wait-ui", "text": "Open settings", "timeout-ms": 15000},
+  {"op": "tap-text", "text": "Open settings", "wait-ms": 1500, "screenshot": true}
+]'}
+```
+
+It needs KVM. [`images/android-emulator`](images/android-emulator/flake.nix)
+asks the runner for `/dev/kvm` (`CAOS_GRANT_DEVICES`), which must be readable
+and writable by the worker's uid inside the container. Workers share the
+host's network, so each device picks free ports for the emulator and for
+adb's server.
+
 ## How the repository is put together
 
 The root [`.caos-expr`](.caos-expr) works as caos' own and caos-apple's do.
