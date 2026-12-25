@@ -148,6 +148,13 @@ adds `screen.png` after any op. Every call also needs a fresh `request-id`:
 caos caches results by their arguments, and the device's state is not one of
 them. A failed op fails that call only; the device stays up.
 
+A device is a cache, not a lease. A parked device holds a runner slot, and
+caos evicts it when other work needs that slot; the next call then boots a
+fresh device (about 30–60 s) with nothing installed. A sequence of calls that
+needs state, such as install and then launch, should be able to start again
+from install. A boot also waits only for `sys.boot_completed`, so the
+launcher may need a few more seconds before it takes input.
+
 Called as a tool from a session, with `<rule>` the rule's path:
 
 ```text
