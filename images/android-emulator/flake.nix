@@ -86,6 +86,10 @@
           "CAOS_RESIDENT=1"
           "CAOS_RESIDENT_MAX_SECS=14400"
           "CAOS_RESIDENT_GRACE_SECS=30"
+          # Kept this long idle before a waiting job may evict it: a restart
+          # costs a boot and a reinstall, about a minute (caos servers that
+          # predate this setting ignore it).
+          "CAOS_RESIDENT_IDLE_SECS=300"
           # Hardware acceleration for the emulator.
           "CAOS_GRANT_DEVICES=/dev/kvm"
         ];
