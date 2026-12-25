@@ -166,6 +166,25 @@ run <rule> {affinity: my-device, request-id: 3, op: tap, x: 540, y: 1200, screen
 run <rule> {affinity: my-device, request-id: 4, op: stop}
 ```
 
+One call at a time is for exploring: dump `ui.xml`, decide, act, look again.
+A sequence you already know runs as one call with `op=steps`: `steps` is a
+JSON array of the same ops, run in order, each step's files under
+`steps/NN-op/`. One call cannot be evicted halfway, and the same APK and
+steps make the same calls. Two ops make a script independent of timing and
+coordinates: `wait-ui` waits until an element with some text is on screen,
+and `tap-text` taps it. The first failing step stops the run, and the call
+still returns what the steps made, with `result.txt` saying which step
+failed and why:
+
+```text
+run <rule> {affinity: my-device, request-id: 5, op: steps, apk: <hash>, steps: '[
+  {"op": "install"},
+  {"op": "launch", "package": "com.example.app"},
+  {"op": "wait-ui", "text": "Open settings", "timeout-ms": 15000},
+  {"op": "tap-text", "text": "Open settings", "wait-ms": 1500, "screenshot": true}
+]'}
+```
+
 It needs KVM. [`images/android-emulator`](images/android-emulator/flake.nix)
 asks the runner for `/dev/kvm` (`CAOS_GRANT_DEVICES`), which must be readable
 and writable by the worker's uid inside the container. Workers share the
