@@ -14,5 +14,5 @@
 #
 # The caos rev is written twice: an expression variable is an object, not
 # text that can be spliced into a locator. Move both together.
-T=mount --in:@=. --caos-core:@@=github:softmax-universe/caos?rev=afeb858e42bc218b1ea0b1b818f6c86f0ecc524e&dir=caos-core
-run --base:@@=github:softmax-universe/caos?rev=afeb858e42bc218b1ea0b1b818f6c86f0ecc524e&dir=caos-core/deep-deps --in=$T
+T=mount --in:@=. --caos-core:@@=github:softmax-universe/caos?rev=0a3a064446d58faea652586a338049bb78a3b79b&dir=caos-core
+run --base:@@=github:softmax-universe/caos?rev=0a3a064446d58faea652586a338049bb78a3b79b&dir=caos-core/deep-deps --in=$T
